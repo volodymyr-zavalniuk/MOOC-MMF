@@ -12,9 +12,8 @@
 
   /* One self-contained HTML file with all lessons and resource links (quizzes are not included). Images and downloads use relative paths. */
   function lessonBody(l) {
-    const used = new Set(), plots = l.plots || [];
-    const html = M.Render.expand(l.body || "", l.basePath || "").replace(/\{\{plot:([\w-]+)\}\}/g, (m, id) => { const p = plots.find(x => x.id === id); used.add(id); return p ? M.Plot.figure(p) : ""; });
-    return html + plots.filter(p => !used.has(p.id)).map(M.Plot.figure).join("");
+    const r = M.Blocks.render(l, l.basePath || "", "export");
+    return r.html + (l.plots || []).filter(p => !r.ctx.plots.has(p.id)).map(M.Plot.figure).join("");
   }
   function buildCourseHTML() {
     const c = M.course;
@@ -23,7 +22,7 @@
     return `<!DOCTYPE html><html lang="${M.Prefs.language()}"><head><meta charset="utf-8"><title>${esc(c.title)}</title>
 <script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]}};<\/script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"><\/script>
-<style>body{font:16px/1.6 Georgia,serif;max-width:820px;margin:2em auto;padding:0 1em}h2{border-bottom:1px solid #ccc;padding-bottom:.2em;margin-top:2em}article{margin:1.5em 0}.callout{border-left:4px solid #2457c5;background:#f0f4ff;padding:.5em 1em}${M.Plot.exportCSS}</style></head>
+<style>body{font:16px/1.6 Georgia,serif;max-width:820px;margin:2em auto;padding:0 1em}h2{border-bottom:1px solid #ccc;padding-bottom:.2em;margin-top:2em}article{margin:1.5em 0}.callout{border-left:4px solid #2457c5;background:#f0f4ff;padding:.5em 1em}${M.Plot.exportCSS}${M.Blocks.exportCSS}</style></head>
 <body><h1>${esc(c.title)}</h1><p>${esc(c.description || "")}</p>${modules}</body></html>`;
   }
   const courseHTML = () => download(M.course.id + ".html", buildCourseHTML(), "text/html");

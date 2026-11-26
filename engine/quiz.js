@@ -1,4 +1,4 @@
-/* quiz.js - question types (registry) and the quiz/assessment view.
+/* quiz.js - question types (registry) and the quiz view (standalone page or inline inside lessons and blocks).
    A type is { render(q,i,ctx) -> html, grade(q,form) -> {correct}, answered?(q,form), reveal?(q,wrap) -> text, validate?(q) -> message }.
    Register more with MOOC.Quiz.registerType(name, def). */
 (function (M) {
@@ -56,21 +56,22 @@
     return `<div class="q-wrap" data-q="${esc(q.id)}">${ty.render(q, i, ctx)}<div class="q-tools">${ctx.instant ? `<button class="btn" type="button" data-check>${t("quiz.check")}</button>` : ""}</div><div class="q-feedback" aria-live="polite"></div></div>`;
   };
 
-  function render(item, kind) {
-    const P = M.Progress, prev = P.result(item.id), ctx = { instant: kind === "activity" };
-    M.Render.setHTML(`
-      <div class="meta">${kind === "assessment" ? t("quiz.summative") : t("quiz.formative")}${item.weight ? " · " + t("quiz.weight", { n: item.weight }) : ""}</div>
-      <h1>${esc(item.title)}</h1><p class="lead">${esc(item.description || "")}</p>
+  /* The quiz body: used by the standalone page and inline inside lessons and blocks. */
+  function quizHTML(item, kind, inline) {
+    const prev = M.Progress.result(item.id), ctx = { instant: kind === "activity" };
+    return `${inline ? `<h4 class="quiz-title">${esc(item.title)}</h4>${item.description ? `<p class="meta">${esc(item.description)}</p>` : ""}` : ""}
       ${ctx.instant ? `<p class="meta">${t("quiz.hint")}</p>` : ""}
-      <form id="quizForm" novalidate>
+      <form class="quiz-form" novalidate>
         ${(item.questions || []).map((q, i) => wrapQ(q, i, ctx)).join("")}
-        <div class="actions"><button class="btn primary" type="button" id="submitQuiz">${t("quiz.submit")}</button><button class="btn" type="button" id="resetQuiz">${t("quiz.clear")}</button></div>
+        <div class="actions"><button class="btn primary quiz-submit" type="button">${t("quiz.submit")}</button><button class="btn quiz-reset" type="button">${t("quiz.clear")}</button></div>
       </form>
-      <div id="quizResult"></div>
-      ${prev ? `<p class="meta">${t("quiz.bestRecorded", { pct: prev.percentage, correct: prev.correct, total: prev.total, attempts: prev.attempts })}</p>` : ""}
-      <div class="actions"><button class="btn" data-go="home">${t("nav.overview")}</button></div>
-      ${M.Render.pager(kind, item.id)}`);
-    const form = document.getElementById("quizForm"), submit = document.getElementById("submitQuiz"), out = document.getElementById("quizResult");
+      <div class="quiz-result"></div>
+      ${prev ? `<p class="meta">${t("quiz.bestRecorded", { pct: prev.percentage, correct: prev.correct, total: prev.total, attempts: prev.attempts })}</p>` : ""}`;
+  }
+  function fill(root, item, kind, inline) { root.innerHTML = quizHTML(item, kind, inline); wire(root, item, kind, inline); M.Render.typeset(); }
+
+  function wire(root, item, kind, inline) {
+    const P = M.Progress, form = root.querySelector(".quiz-form"), submit = root.querySelector(".quiz-submit"), out = root.querySelector(".quiz-result");
     const all = () => Array.from(form.querySelectorAll("input"));
 
     // restore answers typed before the learner navigated away
@@ -100,8 +101,8 @@
         grades.forEach(g => showFeedback(g, form.querySelector(`.q-wrap[data-q="${CSS.escape(String(g.q.id))}"]`)));
         const overall = kind === "assessment" && item.contributesToTotal && P.totalScore() !== null ? `<p class="meta">${t("quiz.overall", { pct: P.totalScore() })}</p>` : "";
         out.innerHTML = `<div class="card"><h2>${t("quiz.result", { pct: r.latestPercentage })}</h2><p>${t("quiz.nCorrect", { correct, total: grades.length })}</p><p class="meta">${t("quiz.best", { pct: r.percentage })}</p>${overall}</div>
-          <div class="actions"><button class="btn" id="tryAgain" type="button">${t("quiz.tryAgain")}</button></div>`;
-        document.getElementById("tryAgain").onclick = () => render(item, kind);
+          <div class="actions"><button class="btn quiz-again" type="button">${t("quiz.tryAgain")}</button></div>`;
+        out.querySelector(".quiz-again").onclick = () => fill(root, item, kind, inline);
         M.Render.typeset();
         out.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } catch (e) {
@@ -109,11 +110,22 @@
         out.innerHTML = `<div class="feedback bad">${t("quiz.gradeFail", { msg: esc(e.message || e) })}</div>`;
       }
     };
-    document.getElementById("resetQuiz").onclick = () => {
+    root.querySelector(".quiz-reset").onclick = () => {
       delete drafts[item.id]; form.reset(); form.classList.remove("graded"); submit.disabled = false;
       all().forEach(el => { el.disabled = false; }); form.querySelectorAll(".q-wrap").forEach(clearFeedback); out.innerHTML = "";
     };
   }
 
-  M.Quiz = { types, render, registerType: (name, def) => { types[name] = def; } };
+  function render(item, kind) {
+    M.Render.setHTML(`
+      <div class="meta">${kind === "assessment" ? t("quiz.summative") : t("quiz.formative")}${item.weight ? " · " + t("quiz.weight", { n: item.weight }) : ""}</div>
+      <h1>${esc(item.title)}</h1><p class="lead">${esc(item.description || "")}</p>
+      <div class="quiz"></div>
+      <div class="actions"><button class="btn" data-go="home">${t("nav.overview")}</button></div>
+      ${M.Render.pager(kind, item.id)}`);
+    fill(document.querySelector("#view .quiz"), item, kind, false);
+  }
+  function mountInline(slot, item) { slot.classList.add("quiz", "quiz-inline"); fill(slot, item, "activity", true); }
+
+  M.Quiz = { types, render, mountInline, registerType: (name, def) => { types[name] = def; } };
 })(window.MOOC = window.MOOC || {});

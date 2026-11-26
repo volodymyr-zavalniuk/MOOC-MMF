@@ -14,6 +14,7 @@
   /* Returns a list of human-readable problems in the course definition (shown on the overview page). */
   function validate() {
     const problems = [], seen = new Set();
+    if (M.Blocks) problems.push(...M.Blocks.checkCourse());
     const unique = (id, what) => {
       if (!id) problems.push(`A ${what} has no id`);
       else if (seen.has(id)) problems.push(`Duplicate id "${id}" (${what})`);
@@ -33,10 +34,11 @@
       unique(m.id, "module");
       m.lessons.forEach(l => {
         unique(l.id, "lesson");
+        if (M.Blocks) problems.push(...M.Blocks.check(l));
         if (M.Plot) {
           const ids = new Set();
           (l.plots || []).forEach(p => { if (ids.has(p.id)) problems.push(`Duplicate plot id "${p.id}" in lesson "${l.id}"`); ids.add(p.id); problems.push(...M.Plot.check(p)); });
-          [...(l.body || "").matchAll(/\{\{plot:([\w-]+)\}\}/g)].forEach(r => { if (!ids.has(r[1])) problems.push(`Lesson "${l.id}" refers to unknown plot "${r[1]}"`); });
+          [...[l.body || "", ...(l.blocks || []).map(b => b.body || "")].join("\n").matchAll(/\{\{plot:([\w-]+)\}\}/g)].forEach(r => { if (!ids.has(r[1])) problems.push(`Lesson "${l.id}" refers to unknown plot "${r[1]}"`); });
         }
         (l.activities || []).forEach(a => { unique(a.id, "activity"); checkQuiz(a); });
       });

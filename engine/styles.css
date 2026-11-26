@@ -166,3 +166,30 @@ mark { background:#ffe58a; color:#222; border-radius:3px; padding:0 2px }
 @media print { :root[data-theme] { --pl0:#2457c5; --pl1:#d9480f; --pl2:#2b8a3e; --pl3:#862e9c; --pl4:#c92a2a; --pl5:#0b7285 } .plot { break-inside:avoid-page } }
 
 @media (max-width:600px) { .pl-tick { font-size:19px } .pl-label { font-size:21px } .pl-legend { font-size:18px } }
+
+/* ==== v1.4: hidden "more" blocks and inline activities ==== */
+:root { --blk-mix:100%; --mk-keep:100% }
+:root[data-theme="dark"] { --blk-mix:26%; --mk-keep:62% }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] { --blk-mix:26%; --mk-keep:62% } }
+.reveal-mark { cursor:pointer; box-decoration-break:clone; -webkit-box-decoration-break:clone }
+.reveal-mark.mk-text { color:var(--mk, var(--accent)); color:color-mix(in srgb, var(--mk, var(--accent)) var(--mk-keep), #fff) }
+.reveal-mark.mk-dash { border:1.5px dashed var(--mk, var(--accent)); border-color:color-mix(in srgb, var(--mk, var(--accent)) var(--mk-keep), #fff); border-radius:5px; padding:0 4px }
+.reveal-mark:hover, .reveal-mark[aria-expanded="true"] { background:color-mix(in srgb, var(--mk, var(--accent)) 14%, transparent) }
+.reveal-mark:focus-visible, .reveal-close:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.reveal-block { display:flex; align-items:flex-start; gap:8px; margin:14px 0; animation:reveal-in .18s ease-out }
+.reveal-block[hidden] { display:none }
+.reveal-body { position:relative; flex:1; min-width:0; padding:14px 18px; border-radius:10px; border:1px solid var(--line);
+  background:var(--blk, var(--callout)); background:color-mix(in srgb, var(--blk, var(--callout)) var(--blk-mix), var(--panel)) }
+.reveal-body > :first-child { margin-top:0 }
+.reveal-body > :last-child { margin-bottom:0 }
+.reveal-title { margin:0 0 8px }
+.close-corner .reveal-body { padding-right:48px }
+.reveal-close { flex:none; width:28px; height:28px; border:1px solid var(--line); border-radius:7px; background:var(--btn); color:var(--ink); font-size:1.1rem; line-height:1; cursor:pointer }
+.close-corner .reveal-close { position:absolute; top:8px; right:8px }
+.close-side .reveal-close { position:sticky; top:12px }
+.reveal-static { margin:12px 0; padding:10px 16px; border-radius:10px; background:var(--blk, var(--callout)) }
+.quiz-inline { margin:16px 0; padding:14px 16px; border:1px solid var(--line); border-radius:var(--radius); background:var(--panel) }
+.quiz-title { margin:0 0 6px }
+@keyframes reveal-in { from { opacity:0; transform:translateY(-4px) } to { opacity:1; transform:none } }
+@media (prefers-reduced-motion: reduce) { .reveal-block { animation:none } }
+@media print { :root[data-theme] { --blk-mix:100%; --mk-keep:100% } }

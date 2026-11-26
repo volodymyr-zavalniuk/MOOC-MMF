@@ -3,13 +3,13 @@
   "use strict";
   const t = M.t, esc = M.Render.esc;
   let index = null;
-  const plain = html => (new DOMParser().parseFromString(String(html || "").replace(/\{\{[^}]*\}\}/g, ""), "text/html").body.textContent || "").replace(/\s+/g, " ").trim();
+  const plain = html => (new DOMParser().parseFromString(String(html || "").replace(/\{\{more:[\w-]+\|([\s\S]*?)\}\}/g, "$1").replace(/\{\{[^}]*\}\}/g, ""), "text/html").body.textContent || "").replace(/\s+/g, " ").trim();
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   function build() {
     const prompts = q => (q.questions || []).map(x => x.prompt).join(" ");
     const rows = [
-      ...M.Model.lessons().map(l => ({ type: "lesson", id: l.id, title: l.title, where: l.moduleTitle, text: plain(l.body) + " " + (l.plots || []).map(p => plain(p.title + " " + (p.caption || ""))).join(" ") })),
+      ...M.Model.lessons().map(l => ({ type: "lesson", id: l.id, title: l.title, where: l.moduleTitle, text: plain(l.body) + " " + (l.blocks || []).map(b => plain((b.title || "") + " " + b.body)).join(" ") + " " + (l.plots || []).map(p => plain(p.title + " " + (p.caption || ""))).join(" ") })),
       ...M.Model.activities().map(a => ({ type: "activity", id: a.id, title: a.title, where: "", text: prompts(a) })),
       ...M.Model.assessments().map(a => ({ type: "assessment", id: a.id, title: a.title, where: a.moduleTitle, text: prompts(a) }))
     ];

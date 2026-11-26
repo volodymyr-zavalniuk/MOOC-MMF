@@ -50,7 +50,8 @@
     "set.language": "Interface language", "set.reset": "Restore defaults", "set.close": "Close",
     "plot.play": "Play", "plot.pause": "Pause", "plot.pin": "Pin curve", "plot.clear": "Clear pinned", "plot.reset": "Reset",
     "plot.lock": "Lock vertical scale", "plot.pinned": "Pinned:", "plot.section": "Interactive plots",
-    "plot.error": "Plot “{id}” could not be drawn: {msg}", "plot.staticNote": "Static snapshot with default parameters; the interactive version is in the online course."
+    "plot.error": "Plot “{id}” could not be drawn: {msg}", "plot.staticNote": "Static snapshot with default parameters; the interactive version is in the online course.",
+    "block.hide": "Hide", "block.activityNote": "Activity “{title}” is available in the online course."
   };
   const uk = {
     "app.brand": "Open Science",
@@ -100,7 +101,8 @@
     "set.language": "Мова інтерфейсу", "set.reset": "Відновити типові", "set.close": "Закрити",
     "plot.play": "Відтворити", "plot.pause": "Пауза", "plot.pin": "Закріпити криву", "plot.clear": "Очистити закріплені", "plot.reset": "Скинути",
     "plot.lock": "Зафіксувати вертикальну шкалу", "plot.pinned": "Закріплено:", "plot.section": "Інтерактивні графіки",
-    "plot.error": "Не вдалося намалювати графік «{id}»: {msg}", "plot.staticNote": "Статичний знімок із типовими параметрами; інтерактивна версія є в онлайн-курсі."
+    "plot.error": "Не вдалося намалювати графік «{id}»: {msg}", "plot.staticNote": "Статичний знімок із типовими параметрами; інтерактивна версія є в онлайн-курсі.",
+    "block.hide": "Приховати", "block.activityNote": "Завдання «{title}» доступне в онлайн-курсі."
   };
   M.Strings = { en, uk };
   M.t = (key, params) => {

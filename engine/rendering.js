@@ -50,10 +50,10 @@
   function lesson(id) {
     const l = M.Model.findLesson(id);
     if (!l) return notFound();
-    const base = l.basePath || "", done = M.Progress.isLessonDone(id), plots = l.plots || [], used = new Set();
+    const base = l.basePath || "", done = M.Progress.isLessonDone(id), plots = l.plots || [];
     const slot = pid => `<div class="plot-slot" data-plot="${esc(pid)}"></div>`;
-    const body = expand(l.body || "<p>" + t("lesson.empty") + "</p>", base).replace(/\{\{plot:([\w-]+)\}\}/g, (m, pid) => { used.add(pid); return slot(pid); });
-    const extra = plots.filter(p => !used.has(p.id));
+    const r = M.Blocks.render(l, base, "live"), body = r.html || "<p>" + t("lesson.empty") + "</p>";
+    const extra = plots.filter(p => !r.ctx.plots.has(p.id)), acts = (l.activities || []).filter(a => !r.ctx.activities.has(a.id));
     setHTML(`
       <div class="meta">${esc(l.moduleTitle)} · ${t("lesson.minutes", { n: l.estimatedMinutes || "—" })}</div>
       <h1>${esc(l.title)}</h1>
@@ -63,11 +63,11 @@
         <a class="resource" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><span><strong>${esc(r.title)}</strong><small>${esc(r.description || "")}</small></span><span aria-hidden="true">↗</span></a>`).join("")}</div>` : ""}
       ${(l.downloads || []).length ? `<h2>${t("lesson.downloads")}</h2><div class="resource-list">${l.downloads.map(d => `
         <a class="resource" href="${esc(expand(d.file.startsWith("{{") ? d.file : "{{base}}" + d.file, base))}" download><span><strong>${esc(d.title)}</strong><small>${esc(d.description || "")}</small></span><span aria-hidden="true">⬇</span></a>`).join("")}</div>` : ""}
-      ${(l.activities || []).length ? `<h2>${t("lesson.activities")}</h2>${l.activities.map(a => `<div class="card"><strong>${esc(a.title)}</strong><p class="meta">${esc(a.description || "")}</p><button class="btn" data-go="activity" data-id="${esc(a.id)}">${t("lesson.open")}</button></div>`).join("")}` : ""}
+      ${acts.length ? `<h2>${t("lesson.activities")}</h2>${acts.map(a => `<div class="card"><strong>${esc(a.title)}</strong><p class="meta">${esc(a.description || "")}</p><button class="btn" data-go="activity" data-id="${esc(a.id)}">${t("lesson.open")}</button></div>`).join("")}` : ""}
       <div class="actions"><button class="btn primary" id="completeLesson">${done ? t("lesson.completed") : t("lesson.markDone")}</button><button class="btn" id="completeNext">${t("lesson.markNext")}</button><button class="btn" data-go="home">${t("nav.overview")}</button></div>
       ${pager("lesson", id)}`);
-    document.querySelectorAll(".plot-slot").forEach(s => { const spec = plots.find(p => p.id === s.dataset.plot); if (spec) M.Plot.mount(s, spec); });
-    if (plots.length) typeset();
+    M.Blocks.mount(document.getElementById("view"), l);
+    typeset();
     document.getElementById("completeLesson").onclick = () => { M.Progress.completeLesson(id); lesson(id); };
     document.getElementById("completeNext").onclick = () => {
       M.Progress.completeLesson(id);
